@@ -8,3 +8,16 @@ numpy
 google-generativeai
 langchain-google-genai
 sentence-transformers
+
+qdrant-client 
+
+logfire[fastapi,requests]   # Pydantic Logfire — FastAPI + requests instrumentation
+loguru                      # Enhanced logging for Python
+
+
+unstructured                # Base library for DOCX/PPTX partitioning
+python-pptx                 # Parser for PowerPoint files
+python-docx                 # Parser for Word documents
+pypdf                       # Local PDF text extraction (replaces Document AI)
+beautifulsoup4              # High-speed HTML text extraction
+pdfplumber                  # Fallback PDF parser for scanned/complex layouts
