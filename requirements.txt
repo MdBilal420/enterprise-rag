@@ -3,11 +3,13 @@ uvicorn[standard]
 python-dotenv
 requests
 numpy
+langgraph
 
 
 google-generativeai
 langchain-google-genai
 sentence-transformers
+langchain-groq
 
 qdrant-client 
 
@@ -21,3 +23,5 @@ python-docx                 # Parser for Word documents
 pypdf                       # Local PDF text extraction (replaces Document AI)
 beautifulsoup4              # High-speed HTML text extraction
 pdfplumber                  # Fallback PDF parser for scanned/complex layouts
+
+flashrank                     # Reranking service
