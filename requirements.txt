@@ -26,3 +26,7 @@ pdfplumber                  # Fallback PDF parser for scanned/complex layouts
 
 flashrank                     # Reranking service
 streamlit
+
+
+nemoguardrails
+langchain-google-vertexai

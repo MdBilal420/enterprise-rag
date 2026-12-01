@@ -12,8 +12,13 @@ from app.agents.graph import rag_agent
 
 from pydantic import BaseModel
 from typing import Optional
+from app.guardrails import initialize_rails, guard
 
 app = FastAPI(title="Enterprise RAG API")
+
+@app.on_event("startup")
+def startup_event():
+    initialize_rails()
 
 class QueryRequest(BaseModel):
     query: str
@@ -54,6 +59,20 @@ def query(request: QueryRequest):
     config = {"configurable": {"thread_id": thread_id}}
 
     try:
+
+        rails_fired, rails_content = guard(query)
+
+        if rails_fired:
+            logfire.info(f"Rails fired: Blocked query")
+            return {
+                "question": query,
+                "answer": rails_content,
+                "thought_process": ["Intent: Guardrails Failed", "Retrieval: Skipped"],
+                "status": "Rails",
+                "sources": []
+            }
+
+
         final_output = rag_agent.invoke(initial_state, config)
 
         return {
