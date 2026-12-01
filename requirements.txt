@@ -25,3 +25,4 @@ beautifulsoup4              # High-speed HTML text extraction
 pdfplumber                  # Fallback PDF parser for scanned/complex layouts
 
 flashrank                     # Reranking service
+streamlit
