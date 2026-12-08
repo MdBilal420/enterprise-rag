@@ -4,12 +4,15 @@ python-dotenv
 requests
 numpy
 langgraph
+pytz
+nest-asyncio
 
 
 google-generativeai
 langchain-google-genai
 sentence-transformers
 langchain-groq
+langchain-community
 
 qdrant-client 
 
@@ -30,3 +33,7 @@ streamlit
 
 nemoguardrails
 langchain-google-vertexai
+
+ragas
+deepeval
+langfuse
