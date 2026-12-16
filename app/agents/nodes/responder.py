@@ -1,4 +1,4 @@
-from app.agents.state import AgentState
+from app.agents.state import AgentState, without_nul
 from app.config import settings
 from langchain_groq import ChatGroq
 import logfire
@@ -60,7 +60,7 @@ def generate_node(state: AgentState):
 
     with logfire.span("LLM_Generation Responder"):
         try:
-            response = llm.invoke(prompt).content
+            response = without_nul(llm.invoke(prompt).content)
             logfire.info(f"Response: {response}")
 
             return {

@@ -1,5 +1,5 @@
 import logfire
-from app.agents.state import AgentState
+from app.agents.state import AgentState, without_nul
 from app.services.retrieval.ranking_service import rerank_documents
 from app.services.retrieval.qdrant_service import search_enterprise_knowledge
 
@@ -20,7 +20,7 @@ def retrieve_node(state: AgentState):
             reranked_contents = rerank_documents(query, doc_contents, top_k=5)
             logfire.info(f"Reranked {len(reranked_contents)} documents")
         
-        formatted_docs = [f"CONTENT: {doc}" for doc in reranked_contents]
+        formatted_docs = [f"CONTENT: {without_nul(doc)}" for doc in reranked_contents]
 
     return {
         "documents": formatted_docs,

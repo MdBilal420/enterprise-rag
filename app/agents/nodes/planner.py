@@ -1,4 +1,4 @@
-from app.agents.state import AgentState
+from app.agents.state import AgentState, without_nul
 from app.config import settings
 from langchain_groq import ChatGroq
 import logfire
@@ -40,7 +40,7 @@ def planner_node(state: AgentState):
     """
 
     with logfire.span("LLM_Generation Planner"):
-        decision = llm.invoke(prompt).content.strip()
+        decision = without_nul(llm.invoke(prompt).content).strip()
         logfire.info(f"Intent: {decision}")
 
     if decision == "CONVERSATIONAL":
