@@ -21,8 +21,8 @@ RUN python3 -c "import tomllib,subprocess; deps=tomllib.load(open('pyproject.tom
 COPY app/ ./app/
 COPY ui/ ./ui/
 
-# Expose the port documented in the task definitions and health checks.
-EXPOSE 8080
+# API listens on 8080; Streamlit UI listens on 8501.
+EXPOSE 8080 8501
 
 # Run as a non-root user for production hardening.
 RUN useradd -m appuser && chown -R appuser /app

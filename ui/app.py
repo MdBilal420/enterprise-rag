@@ -89,7 +89,11 @@ if prompt := st.chat_input("Ask about your documentation..."):
                         base_url = os.getenv("BACKEND_URL", "http://localhost:8000")
                         url = f"{base_url}/query"
                         payload = {"query": prompt, "thread_id": st.session_state.session_id}
-                        response = requests.post(url, json=payload, timeout=60)
+                        headers = {}
+                        api_key = os.getenv("RAG_API_KEY")
+                        if api_key:
+                            headers["Authorization"] = f"Bearer {api_key}"
+                        response = requests.post(url, json=payload, headers=headers, timeout=120)
                         data = response.json()
                     
                     # Show Reasoning Steps from Backend
