@@ -1,6 +1,7 @@
 import logfire
 from pypdf import PdfReader
 
+
 def parse_pdf(file_path: str):
     """
     Parses PDF content using PyPDF.
@@ -11,7 +12,7 @@ def parse_pdf(file_path: str):
             reader = PdfReader(file_path)
             total_pages = len(reader.pages)
             logfire.info(f"📄 PDF Parsing: {file_path} - Total Pages: {total_pages}")
-            
+
             text_parts = []
             blank_pages = 0
 
@@ -35,14 +36,14 @@ def parse_pdf(file_path: str):
                                 blank_pages.append(i + 1)
                 except Exception as e:
                     logfire.error(f"❌ PDF Plumber Parse Failed: {e}")
-                    
+
             full_text = "\n".join(text_parts)
             if not full_text.strip():
                 logfire.warning(f"❌ No text found in {file_path}")
             else:
                 logfire.info(f"✅ PDF Parsed Successfully: {file_path}")
             return full_text
-            
+
         except Exception as e:
             logfire.error(f"❌ PDF Parse Failed: {e}")
             raise e

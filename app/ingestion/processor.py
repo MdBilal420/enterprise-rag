@@ -8,7 +8,9 @@ from qdrant_client import QdrantClient
 from qdrant_client.http import models
 
 from app.config import settings
+
 from app.services.retrieval.embeddings import get_embedding_dim, embed_texts
+
 from app.ingestion.chunking.splitter import chunk_text
 from app.ingestion.loaders.pdf import parse_pdf
 from app.ingestion.loaders.text import parse_text
@@ -16,7 +18,17 @@ from app.ingestion.loaders.office import parse_office
 from app.ingestion.loaders.html import parse_html
 
 
-logfire.configure(service_name="enterprise-ingestion")
+_logfire_base_url = settings.LOGFIRE_BASE_URL
+if not _logfire_base_url and settings.LOGFIRE_TOKEN:
+    if settings.LOGFIRE_TOKEN.startswith("pylf_v2_eu_"):
+        _logfire_base_url = "https://logfire-eu.pydantic.dev"
+
+if settings.LOGFIRE_TOKEN:
+    logfire.configure(
+        token=settings.LOGFIRE_TOKEN,
+        service_name="enterprise-ingestion-service",
+        advanced=logfire.AdvancedOptions(base_url=_logfire_base_url) if _logfire_base_url else None,
+    )
 
 PROCESSED_DATA_DIR = "processed_data"
 qdrant_client = QdrantClient(
@@ -56,7 +68,7 @@ def process_file(file_path:str, filename:str, source_type:str):
             if not content or not content.strip():
                 logfire.warning(f"Empty content for file {filename}, skipping file")
                 return
-            
+
             # Chunk content into smaller chunks
             chunks = chunk_text(content)
             if not chunks:
@@ -73,7 +85,7 @@ def process_file(file_path:str, filename:str, source_type:str):
             logfire.info(f"Saved processed data to {local_path}")
 
             # Embed chunks and index in qdrant
-            with logfire.span(f"Vectorizing and indexing chunks"):
+            with logfire.span("Vectorizing and indexing chunks"):
                 embeddings = embed_texts(chunks)
                 points = [
                     models.PointStruct(
@@ -109,7 +121,7 @@ def run_universal_ingestion(base_dir:str, explicit_source_type:str=None, wipe:bo
     """
     Scan base directory for all files and subdirectories, process each file or directory recursively.
     """
-    with logfire.span(f"Running universal ingestion", base_directory=base_dir):
+    with logfire.span("Running universal ingestion", base_directory=base_dir):
         # Wipe collection if requested
         if wipe:
             with logfire.span("Wiping Collection"):
@@ -177,4 +189,4 @@ if __name__ == "__main__":
         logfire.error(f"Error during ingestion: {e}")
         sys.exit(1)
 
-    logfire.info(f"Ingestion completed successfully")
+    logfire.info("Ingestion completed successfully")

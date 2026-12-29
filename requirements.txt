@@ -4,12 +4,15 @@ python-dotenv
 requests
 numpy
 langgraph
+pytz
+nest-asyncio
 
 
 google-generativeai
 langchain-google-genai
 sentence-transformers
 langchain-groq
+langchain-community
 
 qdrant-client 
 
@@ -26,3 +29,21 @@ pdfplumber                  # Fallback PDF parser for scanned/complex layouts
 
 flashrank                     # Reranking service
 streamlit
+
+
+nemoguardrails
+langchain-google-vertexai
+
+ragas
+deepeval
+langfuse
+
+# --- PRODUCTION PERSISTENCE & RELIABILITY ---
+langgraph-checkpoint-postgres  # Postgres-backed LangGraph checkpointer
+psycopg-pool                   # Connection pool for PostgresSaver
+psycopg-binary                 # PostgreSQL driver
+tenacity                       # Retry-with-backoff for external calls
+slowapi                        # Redis-backed API rate limiting (Limiter class)
+redis                          # Redis client for rate limiting
+prometheus-client              # Prometheus metrics exposition
+prometheus-fastapi-instrumentator

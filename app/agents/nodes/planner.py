@@ -1,8 +1,8 @@
-from app.agents.state import AgentState
-from app.config import settings
-from langchain_groq import ChatGroq
 import logfire
+from langchain_groq import ChatGroq
 
+from app.agents.state import AgentState, without_nul
+from app.config import settings
 
 llm = ChatGroq(
     model=settings.GROQ_MODEL,
@@ -40,7 +40,7 @@ def planner_node(state: AgentState):
     """
 
     with logfire.span("LLM_Generation Planner"):
-        decision = llm.invoke(prompt).content.strip()
+        decision = without_nul(llm.invoke(prompt).content).strip()
         logfire.info(f"Intent: {decision}")
 
     if decision == "CONVERSATIONAL":
@@ -49,7 +49,7 @@ def planner_node(state: AgentState):
             "status": "Handling conversationally (using memory)...",
             "plan": ["Intent: Conversational/Memory", "Retrieval: Skipped"]
         }
-    
+
     return {
         "current_query": decision,
         "status": f"Technical research needed. Searching for: {decision}",

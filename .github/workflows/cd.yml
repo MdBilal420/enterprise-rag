@@ -1,0 +1,96 @@
+name: CD
+
+on:
+  push:
+    branches: [jina-embedding-model]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AWS_REGION: ap-southeast-2
+  ECR_REPOSITORY: enterprise-rag
+  ECS_CLUSTER: enterprise-rag
+  ECS_SERVICE_API: rag-api
+  ECS_SERVICE_UI: rag-ui
+  GROQ_MODEL: openai/gpt-oss-120b
+  LANGSMITH_PROJECT: enterprise-rag
+  BACKEND_URL: http://rag-alb-836023390.ap-southeast-2.elb.amazonaws.com
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Ruff
+        run: pip install "ruff>=0.11.0"
+
+      - name: Lint
+        run: ruff check app ui
+
+  deploy:
+    needs: lint
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6.3.1
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Log in to Amazon ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push ARM64 image
+        env:
+          IMAGE_URI: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
+          LATEST_URI: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:latest
+        run: |
+          docker build -t "$IMAGE_URI" -t "$LATEST_URI" .
+          docker push "$IMAGE_URI"
+          docker push "$LATEST_URI"
+          echo "IMAGE_URI=$IMAGE_URI" >> "$GITHUB_ENV"
+
+      - name: Render task definitions
+        env:
+          AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
+          NEON_DB_URL_ARN: ${{ secrets.NEON_DB_URL_ARN }}
+          UPSTASH_REDIS_URL_ARN: ${{ secrets.UPSTASH_REDIS_URL_ARN }}
+          UPSTASH_REDIS_REST_TOKEN_ARN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN_ARN }}
+          QDRANT_URL_ARN: ${{ secrets.QDRANT_URL_ARN }}
+          QDRANT_API_KEY_ARN: ${{ secrets.QDRANT_API_KEY_ARN }}
+          GROQ_API_KEY_ARN: ${{ secrets.GROQ_API_KEY_ARN }}
+          JINA_API_KEY_ARN: ${{ secrets.JINA_API_KEY_ARN }}
+          RAG_API_KEY_ARN: ${{ secrets.RAG_API_KEY_ARN }}
+          LOGFIRE_TOKEN_ARN: ${{ secrets.LOGFIRE_TOKEN_ARN }}
+          LANGSMITH_API_KEY_ARN: ${{ secrets.LANGSMITH_API_KEY_ARN }}
+        run: bash .github/scripts/render-task-defs.sh
+
+      - name: Deploy API service
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: /tmp/rag-api.json
+          service: ${{ env.ECS_SERVICE_API }}
+          cluster: ${{ env.ECS_CLUSTER }}
+          wait-for-service-stability: true
+
+      - name: Deploy UI service
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: /tmp/rag-ui.json
+          service: ${{ env.ECS_SERVICE_UI }}
+          cluster: ${{ env.ECS_CLUSTER }}
+          wait-for-service-stability: true
