@@ -1,4 +1,5 @@
 import logfire
+
 from app.config import settings
 
 _logfire_base_url = settings.LOGFIRE_BASE_URL
@@ -25,12 +26,10 @@ from pydantic import BaseModel
 
 from app.agents.graph import build_graph
 from app.agents.state import without_nul
+from app.guardrails import guard, initialize_rails
 from app.health import router as health_router
 from app.logging import set_request_id
 from app.services.health.connection_checker import check_all_connections, log_connection_summary
-from pydantic import BaseModel
-from typing import Optional
-from app.guardrails import initialize_rails, guard
 
 # Custom Prometheus metrics
 RAG_REQUESTS_TOTAL = Counter(
@@ -178,7 +177,7 @@ def home():
 @app.get("/graph")
 def get_graph_image():
     try:
-        png_bytes = rag_agent.get_graph().draw_mermaid_png()
+        png_bytes = app.state.rag_agent.get_graph().draw_mermaid_png()
         return Response(content=png_bytes, media_type="image/png")
     except Exception as e:
         return {"error": f"Failed to generate graph image: {str(e)}"}
@@ -213,7 +212,7 @@ def query(request: Request, body:QueryRequest, _api_key: str = Depends(verify_ap
             }
 
         GUARDRAILS_BLOCKS_TOTAL.labels(blocked="false").inc()
-    
+
     try:
         rag_agent = app.state.rag_agent
         initial_state = {

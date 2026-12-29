@@ -1,8 +1,8 @@
-from app.config import settings
-
 import logfire
 import requests
-from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponential, before_sleep_log
+from tenacity import before_sleep_log, retry, retry_if_exception, stop_after_attempt, wait_exponential
+
+from app.config import settings
 
 BATCH_SIZE = 64
 _EMBEDDING_DIM=1024
@@ -43,7 +43,7 @@ def _probe_jina_api() -> bool:
     except Exception as e:
         logfire.error(f"Jina API probe failed: {e}")
         return False
-    
+
 
 def _init():
     """Confirm the Jina embeddings API is usable. There is no local fallback model."""
@@ -120,7 +120,7 @@ def _embed(texts: list[str], task:str) -> list[list[float]]:
     """Embed texts with the Jina API."""
     _init()
     return _embed_jina(texts, task)
-    
+
 def embed_query(query: str) -> list[float]:
     """Embed a query using the active model."""
     return _embed([query], task="retrieval.query")[0]

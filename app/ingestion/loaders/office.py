@@ -11,12 +11,12 @@ def parse_office(file_path: str):
         try:
             elements = partition(filename=file_path)
             text = "\n".join(str(element) for element in elements)
-            
+
             if not text.strip():
                 logfire.warning(f"❌ No text found in {file_path}")
             else:
                 logfire.info(f"✅ Office Document Parsed Successfully: {file_path}")
-            
+
             return text
 
         except Exception as e:

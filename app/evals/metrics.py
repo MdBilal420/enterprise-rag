@@ -1,19 +1,13 @@
-import os
 import asyncio
+import os
+
 import instructor
 import logfire
 import pandas as pd
 from openai import AsyncOpenAI
-
-from ragas.llms import llm_factory
 from ragas.embeddings import HuggingFaceEmbeddings
-from ragas.metrics.collections import (
-    Faithfulness,
-    AnswerRelevancy,
-    ContextPrecision,
-    ContextRecall,
-    AnswerCorrectness
-)
+from ragas.llms import llm_factory
+from ragas.metrics.collections import AnswerCorrectness, AnswerRelevancy, ContextPrecision, ContextRecall, Faithfulness
 
 GROQ_BASE_URL = "https://api.groq.com/openai/v1"
 JUDGE_MODEL = "openai/gpt-oss-20b"
@@ -52,7 +46,7 @@ async def _cooldown(seconds:int, label:str, status_cb=None):
     for _ in range(seconds // 10):
         await asyncio.sleep(10)
     if status_cb:
-        status_cb(f"READY - next experiment")
+        status_cb("READY - next experiment")
 
 def _prep_samples(golden_dataset:dict) -> list:
 
@@ -73,7 +67,7 @@ def _score_df(metric_key:str, samples:list, scores) -> pd.DataFrame:
     ])
 
 async def _batched_score(metric, inputs: list, samples: list, status_cb=None, label: str = "") -> list:
-    
+
     all_scores = []
     batches = [inputs[i:i+GENERAL_BATCH_SIZE] for i in range(0, len(inputs), GENERAL_BATCH_SIZE)]
     for b_idx, batch in enumerate(batches):
@@ -225,7 +219,7 @@ async def run_all_metrics(golden_dataset:dict, status_cb=None) -> dict:
                 })
             df = pd.DataFrame(total_rows)
             results["tool_correctness"] = df
-            logfire.info(f"Tool Correctness results DONE", avg=round(df["tool_correctness"].mean(), 3))
+            logfire.info("Tool Correctness results DONE", avg=round(df["tool_correctness"].mean(), 3))
 
         if status_cb:
             status_cb("All metrics completed")

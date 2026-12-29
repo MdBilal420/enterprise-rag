@@ -1,9 +1,9 @@
 import logfire
 from langchain_groq import ChatGroq
-from nemoguardrails import RailsConfig, LLMRails
+from nemoguardrails import LLMRails, RailsConfig
 
 from app.config import settings
-from app.guardrails.colang_rules import YAML_CONTENT, RAIL_INDICATORS, COLANG_CONTENT
+from app.guardrails.colang_rules import COLANG_CONTENT, RAIL_INDICATORS, YAML_CONTENT
 
 _rails: LLMRails | None = None
 
@@ -58,10 +58,10 @@ def guard(message: str) -> tuple[bool, str | None]:
             fired = any(indicator in content for indicator in RAIL_INDICATORS)
 
             if fired:
-                logfire.info(f"NEMOGUARDRAILS: Rail fired — blocking")
+                logfire.info("NEMOGUARDRAILS: Rail fired — blocking")
                 return True, content
 
-            logfire.info(f"NEMOGUARDRAILS: Passed — no rail indicators matched.")
+            logfire.info("NEMOGUARDRAILS: Passed — no rail indicators matched.")
             return False, content
         except Exception as e:
             logfire.error(f"NEMOGUARDRAILS: Guard check failed: {e}")

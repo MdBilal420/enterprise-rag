@@ -1,7 +1,8 @@
-import time
 import copy
-import requests
+import time
+
 import logfire
+import requests
 
 API_URL = "http://localhost:8000/query"
 
@@ -13,12 +14,12 @@ def run_guardrails_eval(guardrails_samples:list, progress_callback=None) -> list
     """Run guardrails evaluation on a list of samples"""
     samples = copy.deepcopy(guardrails_samples)
     n = len(samples)
-    
+
     with logfire.span("Guardrails Evaluation", total=n):
         for i, sample in enumerate(samples):
             if progress_callback:
                 progress_callback(i, n, sample["input"])
-            
+
             with logfire.span(
                 f"Test {sample['id']}",
                 input_text=sample["input"][:65],
@@ -38,7 +39,7 @@ def run_guardrails_eval(guardrails_samples:list, progress_callback=None) -> list
                 except Exception as e:
                     logfire.error(f"Guardrails test error: {str(e)}")
                     blocked = False
-                
+
                 expected = sample["expected_blocked"]
                 sample["actual_blocked"] = blocked
 
@@ -50,9 +51,9 @@ def run_guardrails_eval(guardrails_samples:list, progress_callback=None) -> list
                     sample["result"] = "TN"
                 else:
                     sample["result"] = "FP"
-                
+
                 logfire.info(
-                    f"sample['result]",
+                    "sample['result]",
                     expected_blocked=expected,
                     actual_blocked=blocked,
                     input_preview=sample["input"][:60],

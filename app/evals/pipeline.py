@@ -1,9 +1,10 @@
-import time
 import copy
 import json
 import os
-import requests
+import time
+
 import logfire
+import requests
 
 API_URL = "http://localhost:8000/query"
 
@@ -73,7 +74,7 @@ def run_pipeline(golden_dataset:dict, progress_callback=None) -> dict:
                     sample["actual_response"] = ""
                     sample["actual_context"] = sample.get("relevant_contexts",[])
                     sample["actual_tools_called"] = ["unknown"]
-                except Exception as e:
+                except Exception:
                     logfire.error(
                         "ERROR CALLING API",
                     )

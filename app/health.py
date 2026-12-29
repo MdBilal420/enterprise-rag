@@ -1,5 +1,5 @@
 import logfire
-from fastapi import APIRouter,  Request
+from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 
 from app.services.health.connection_checker import check_all_connections

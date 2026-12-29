@@ -1,8 +1,8 @@
+import logfire
+from langchain_groq import ChatGroq
+
 from app.agents.state import AgentState, without_nul
 from app.config import settings
-from langchain_groq import ChatGroq
-import logfire
-
 
 llm = ChatGroq(
     model=settings.GROQ_MODEL,
@@ -32,7 +32,7 @@ def generate_node(state: AgentState):
         "{user_message}"
         """
     else:
-        logfire.info(f"Generating Technical RAG response")
+        logfire.info("Generating Technical RAG response")
         max_content_chars = 20000
         full_context = ""
 

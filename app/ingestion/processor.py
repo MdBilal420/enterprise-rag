@@ -68,7 +68,7 @@ def process_file(file_path:str, filename:str, source_type:str):
             if not content or not content.strip():
                 logfire.warning(f"Empty content for file {filename}, skipping file")
                 return
-            
+
             # Chunk content into smaller chunks
             chunks = chunk_text(content)
             if not chunks:
@@ -85,7 +85,7 @@ def process_file(file_path:str, filename:str, source_type:str):
             logfire.info(f"Saved processed data to {local_path}")
 
             # Embed chunks and index in qdrant
-            with logfire.span(f"Vectorizing and indexing chunks"):
+            with logfire.span("Vectorizing and indexing chunks"):
                 embeddings = embed_texts(chunks)
                 points = [
                     models.PointStruct(
@@ -121,7 +121,7 @@ def run_universal_ingestion(base_dir:str, explicit_source_type:str=None, wipe:bo
     """
     Scan base directory for all files and subdirectories, process each file or directory recursively.
     """
-    with logfire.span(f"Running universal ingestion", base_directory=base_dir):
+    with logfire.span("Running universal ingestion", base_directory=base_dir):
         # Wipe collection if requested
         if wipe:
             with logfire.span("Wiping Collection"):
@@ -189,4 +189,4 @@ if __name__ == "__main__":
         logfire.error(f"Error during ingestion: {e}")
         sys.exit(1)
 
-    logfire.info(f"Ingestion completed successfully")
+    logfire.info("Ingestion completed successfully")

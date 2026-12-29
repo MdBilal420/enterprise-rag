@@ -1,8 +1,7 @@
 from __future__ import annotations
 
-import sys 
-from typing import Callable
-
+import sys
+from typing import Any, Callable
 
 import logfire
 import requests
@@ -11,6 +10,7 @@ from qdrant_client import QdrantClient
 from redis import Redis
 
 from app.config import settings
+
 
 class ConnectionResult:
     """Represents the result of a connection check."""
@@ -55,7 +55,7 @@ def _check_neon_postgres() -> ConnectionResult:
         if conn is not None and pool is not None:
             try:
                 pool.putconn(conn)
-            except Exception as e:
+            except Exception:
                 pass
         if pool is not None:
             try:
@@ -76,7 +76,7 @@ def _check_upstash_redis() -> ConnectionResult:
     except Exception as e:
         logfire.warning(f"Error checking Upstash Redis: {e}")
         return ConnectionResult("redis", False, str(e))
-    
+
 
 def _check_qdrant() -> ConnectionResult:
     """Check the connection to Qdrant."""

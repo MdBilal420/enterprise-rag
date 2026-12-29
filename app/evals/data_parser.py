@@ -6,9 +6,9 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import docs as python_docx
 from pptx import Presentation
 
-from app.ingestion.loaders.text import parse_text
-from app.ingestion.loaders.html import parse_html
 from app.ingestion.chunking.splitter import chunk_text
+from app.ingestion.loaders.html import parse_html
+from app.ingestion.loaders.text import parse_text
 
 TRUE_DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "DATA", "true_data")
 NOISY_DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "DATA", "noisy_data")
@@ -39,9 +39,9 @@ def parse_file(file_path:str) -> str:
         elif ext in {".pptx", ".ppt"}:
             return _parse_pptx(file_path)
         elif ext in {".txt", ".md"}:
-            return _parse_txt(file_path)
+            return parse_text(file_path)
         elif ext in {".html", ".htm"}:
-            return _parse_html(file_path)
+            return parse_html(file_path)
     except Exception:
         pass
     return ""
@@ -63,7 +63,7 @@ def load_all_chunks() -> list[dict]:
                     "source": fname,
                     "is_noise": False,
                 })
-    
+
     for fname in sorted(os.listdir(NOISY_DATA_DIR)):
         ext = os.path.splitext(fname)[1].lower()
         if ext not in NOISY_ALLOWED_EXTS:
@@ -79,5 +79,5 @@ def load_all_chunks() -> list[dict]:
                     "source": fname,
                     "is_noise": True,
                 })
-    
+
     return results

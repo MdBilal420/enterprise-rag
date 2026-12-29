@@ -102,6 +102,8 @@ ignore = ["E501"]
 # Import order is intentionally deferred so logfire/dotenv are configured first.
 "app/main.py" = ["E402"]
 "app/ingestion/processor.py" = ["E402", "I001"]
+"app/agents/nodes/planner.py" = ["W291", "W293"]
+"app/evals/app.py" = ["E402"]
 "evals/app.py" = ["E402"]
 "evals/run_evals.py" = ["E402"]
 "evals/metrics.py" = ["E402"]

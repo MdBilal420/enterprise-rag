@@ -39,7 +39,7 @@ class Settings(BaseSettings):
     STRICT_STARTUP: bool = False
 
     LOGFIRE_TOKEN: str | None = None
-    LOGFIRE_BASE_URL: str | None = None 
+    LOGFIRE_BASE_URL: str | None = None
 
     LANGSMITH_TRACING: str = "true"
     LANGSMITH_API_KEY: str | None = None

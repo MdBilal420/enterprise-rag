@@ -1,8 +1,8 @@
 import time
-import requests
 
 import logfire
-from tenacity import retry, stop_after_attempt, wait_exponential, before_sleep_log
+import requests
+from tenacity import before_sleep_log, retry, stop_after_attempt, wait_exponential
 
 from app.config import settings
 
@@ -12,12 +12,12 @@ _JINA_RERANK_MODEL = "jina-reranker-v3"
 _ranker = None
 
 class _JinaReranker:
-    
+
     def rerank(self, query: str, documents: list[str], top_k: int = 5) -> list[str]:
         """
         Rerank the documents based on the query
         """
-        
+
         response = requests.post(
             _JINA_RERANK_URL,
             headers={
